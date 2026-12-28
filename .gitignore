@@ -1,0 +1,17 @@
+# Environment variables / secrets
+.env
+.env.*
+
+# Virtual environment
+pj/
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Editor settings
+.vscode/
+.idea/
