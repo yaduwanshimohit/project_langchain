@@ -1,0 +1,35 @@
+name: Langchain Project CI
+on: push
+jobs:
+    Langchain Project:  
+      runs-on: ubuntu-latest
+
+      steps:
+      - name: get-repo-code
+        uses: actions/checkout@v4
+
+      steps:
+      - name: setup-python
+      - uses: actions/checkout@v7 
+        with:
+          python-version: 'pypy3.11' 
+      - run: python main.py
+
+      steps:
+      - uses: actions/checkout@master
+      - name: Automatic requirements.txt for Python Project
+        uses: ryan-rozario/pipreqs-action@master
+
+        # Put an example of mandatory inputs here
+        with:
+          PROJECT_PATH: project_langchain   #default is the root of the repository
+          REQUIREMENT_PATH: D:\Growtech\project_langchain\requirements.txt  #default is requirement.txt in the root of your repository 
+    build:
+    name: generate PDF
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v1
+    - name: build PDF
+      uses: takahashim/review-pdf-generator-action@master
+    - name: upload as Artifacts
+      uses: takahashim/review-pdf-generator-action/upload-artifact@master      
