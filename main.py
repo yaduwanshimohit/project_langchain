@@ -1,11 +1,11 @@
+from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_core.vectorstores import InMemoryVectorStore
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_google_genai import ChatGoogleGenerativeAI,GoogleGenerativeAIEmbeddings
 from langchain_core.prompts import ChatPromptTemplate, format_document
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough, RunnableParallel
@@ -25,7 +25,7 @@ class AnswerResponse(BaseModel):
     status:str
     result:str
 
-PDF_path = r"D:\Growtech\project_langchain\data\sample.pdf"
+PDF_path = str(Path(__file__).resolve().parent / "data" / "sample.pdf")
 
 loader=PyPDFLoader(PDF_path)
 docs=loader.load()
@@ -33,8 +33,8 @@ docs=loader.load()
 
 splitter=RecursiveCharacterTextSplitter(chunk_size=500,chunk_overlap=50)
 chunks=splitter.split_documents(docs)
-embeddings=HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
-
+#embeddings=HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+embeddings=GoogleGenerativeAIEmbeddings(model="gemini-embedding-001")
 vectorstore=InMemoryVectorStore.from_documents(chunks,embedding=embeddings)
 
 retriever=vectorstore.as_retriever(search_kwargs={"k":2})
@@ -55,7 +55,15 @@ rag_chain=RunnableParallel({
     "question":RunnablePassthrough()
 })|prompt|model|parser
 
-query=input("input your query")
-response=rag_chain.invoke(query)
+# query=input("input your query")
+# response=rag_chain.invoke(query)
 
-print(response)
+# print(response)
+
+
+#end point register
+
+@app.post("/ask",response_model=AnswerResponse)
+def ask_question(req:QueryRequest):
+    answer=rag_chain.invoke(req.question)
+    return AnswerResponse(status="success 200",result=answer)

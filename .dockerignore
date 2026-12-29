@@ -1,0 +1,11 @@
+**/__pycache__
+.github
+workflows
+.env/
+.venv/
+pj/
+.git/
+.gitignore
+README.md
+.dockerignore
+.env

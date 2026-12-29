@@ -1,0 +1,9 @@
+name: Langchain Project Cd
+on: push
+jobs:
+  Langchain Project:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: get-repo-code
+        uses: actions/checkout@v4
