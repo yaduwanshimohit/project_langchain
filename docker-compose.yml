@@ -1,0 +1,27 @@
+services:
+  backend:
+    build: .
+    image: rag-new:v2
+    container_name: backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  frontend:
+    image: rag-new:v2
+    pull_policy: never
+    container_name: frontend
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - BACKEND_URL=http://backend:8000/ask
+    command: streamlit run ui.py --server.port 8501 --server.address 0.0.0.0
+    depends_on:
+      - backend
+    restart: unless-stopped

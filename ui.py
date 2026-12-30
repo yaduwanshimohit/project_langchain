@@ -18,3 +18,4 @@ if st.button("Ask") and question.strip():
                 st.error(f"Error {res.status_code}: {res.text}")
         except Exception as e:
             st.error(f"Could not connect to the backend: {e}")
+            

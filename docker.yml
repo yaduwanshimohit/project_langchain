@@ -1,0 +1,28 @@
+services:
+  backend:
+    build: .
+    image: rag-new:v2
+    container_name: backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  frontend:
+    #build:
+    image: rag-new:v2
+    pull_policy: never
+    container_name: frontend
+    ports:
+      - "8509:8509"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - BACKEND_URL=http://backend:8000/ask
+    #- GEMINI_API_KEY=${GEMINI_API_KEY}
+    command: streamlit run ui.py --server.port 8501 --server.address 0.0.0.0
+    depend_on: -backend
+    restart: unless-stopped

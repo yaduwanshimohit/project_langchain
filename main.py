@@ -63,6 +63,15 @@ rag_chain=RunnableParallel({
 
 #end point register
 
+@app.api_route("/", methods=["GET", "HEAD"])
+def root():
+    return {
+        "status": "ok",
+        "message": "Simple RAG API is running",
+        "docs": "/docs",
+        "endpoint": "/ask",
+    }
+
 @app.post("/ask",response_model=AnswerResponse)
 def ask_question(req:QueryRequest):
     answer=rag_chain.invoke(req.question)
